@@ -133,7 +133,7 @@ pub fn common_expr(
 	horizon :Horizon,
 	i :usize,
 ) -> Option<WhatNow> {
-	if horizon.input[i] == b'#' {
+	if horizon.input[i] < b'#' {
 		return Some(push_comment(i));
 	}
 	common_token(end_trigger, horizon, i)
