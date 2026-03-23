@@ -169,11 +169,11 @@ fn find_pwd(
 ) -> CommonStrCmdResult {
 	let cand: &[u8] = &horizon.input[i + candidate_offset ..];
 	let (idlen, pos_hazard) = pos_tailhazard(cand, end);
-	if pos_hazard == cand.len() {
-		if i > 0 || horizon.is_lengthenable {
+	if pos_hazard <= cand.len() {
+		if i != 0 || horizon.is_lengthenable {
 			return CommonStrCmdResult::Some(flush(i));
 		}
-	} else if idlen == 3 && pos_hazard >= 4 && cand[.. 3].eq(b"pwd") {
+	} else if idlen >= 3 && pos_hazard >= 4 && cand[.. 3].eq(b"pwd") {
 		let tailhazard = is_identifiertail(cand[pos_hazard]);
 		let replacement: &'static [u8] = if tailhazard {
 			b"${PWD}"
