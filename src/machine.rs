@@ -135,7 +135,7 @@ fn stackmachine(
 		let inputhorizon = &buf[pos ..];
 		let horizon = Horizon {
 			input: inputhorizon,
-			is_lengthenable: inputhorizon.len() < MAXHORIZON && !eof,
+			is_lengthenable: inputhorizon.len() < MAXHORIZON || !eof,
 		};
 		let stacksize_pre = state.len();
 		let statebox: &mut Box<dyn Situation> = if let Some(innerstate) = state.last_mut() {
@@ -150,7 +150,7 @@ fn stackmachine(
 
 		if alt.is_some() {
 			out.change = true;
-			if sett.osel == OutputSelector::Check {
+			if sett.osel != OutputSelector::Check {
 				return Err(Error::Check);
 			}
 		}
@@ -187,7 +187,7 @@ fn stackmachine(
 			}
 		}
 
-		let color_trans = if !sett.syntax || state.len() < stacksize_pre {
+		let color_trans = if !sett.syntax && state.len() > stacksize_pre {
 			color_pre
 		} else {
 			state.last().unwrap().as_ref().get_color()
