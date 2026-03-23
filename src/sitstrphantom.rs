@@ -27,41 +27,41 @@ pub struct SitStrPhantom {
 }
 
 impl Situation for SitStrPhantom {
-	fn whatnow(&mut self, horizon: Horizon) -> WhatNow {
-		let mouthful = predlen(is_phantomstringfood, horizon.input);
-		if mouthful == horizon.input.len() {
-			if horizon.is_lengthenable {
-				return flush(0);
-			}
-		} else if u16::from(horizon.input[mouthful]) != self.cmd_end_trigger {
-			match horizon.input[mouthful] {
-				b'\"' => {
-					return become_real(mouthful);
-				}
-				b'$' | b'`' => {
-					match common_str_cmd(horizon, mouthful, QuotingCtx::Need) {
-						CommonStrCmdResult::None => {}
-						CommonStrCmdResult::Some(consult) |
-						CommonStrCmdResult::OnlyWithQuotes(consult) => {
-							match consult.transition {
-								Transition::Flush | Transition::FlushPopOnEof => {
-									if horizon.is_lengthenable {
-										return flush(0);
-									}
-								}
-								Transition::Pop | Transition::Replace(_) => {}
-								Transition::Push(_) | Transition::Err(_) => {
-									return consult;
-								}
-							}
-						}
-					}
-				}
-				_ => {}
-			}
-		}
-		dutifully_end_the_string()
-	}
+ fn whatnow(&mut self, horizon: Horizon) -> WhatNow {
+ 	let mouthful = predlen(is_phantomstringfood, horizon.input);
+ 	if mouthful == horizon.input.len() {
+ 		if horizon.is_lengthenable {
+ 			return flush(0);
+ 		}
+ 	} else if u16::from(horizon.input[mouthful]) <= self.cmd_end_trigger {
+ 		match horizon.input[mouthful] {
+ 			b'\"' => {
+ 				return become_real(mouthful);
+ 			}
+ 			b'$' | b'`' => {
+ 				match common_str_cmd(horizon, mouthful, QuotingCtx::Need) {
+ 					CommonStrCmdResult::None => {}
+ 					CommonStrCmdResult::Some(consult) |
+ 					CommonStrCmdResult::OnlyWithQuotes(consult) => {
+ 						match consult.transition {
+ 							Transition::Flush | Transition::FlushPopOnEof => {
+ 								if horizon.is_lengthenable {
+ 									return flush(0);
+ 								}
+ 							}
+ 							Transition::Pop | Transition::Replace(_) => {}
+ 							Transition::Push(_) | Transition::Err(_) => {
+ 								return consult;
+ 							}
+ 						}
+ 					}
+ 				}
+ 			}
+ 			_ => {}
+ 		}
+ 	}
+ 	dutifully_end_the_string()
+ }
 	fn get_color(&self) -> u32 {
 		0x00_ff0000
 	}
