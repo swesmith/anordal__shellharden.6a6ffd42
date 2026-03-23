@@ -79,14 +79,12 @@ pub struct SitArg {
 }
 
 impl Situation for SitArg {
-	fn whatnow(&mut self, horizon: Horizon) -> WhatNow {
-		for (i, _) in horizon.input.iter().enumerate() {
-			if let Some(res) = common_arg(self.end_trigger, horizon, i) {
-				return res;
-			}
-		}
-		flush_or_pop(horizon.input.len())
-	}
+ fn whatnow(&mut self, horizon: Horizon) -> WhatNow {
+ 	for (i, _) in horizon.input.iter().enumerate() {
+		
+ 	}
+ 	flush_or_pop(horizon.input.len())
+ }
 	fn get_color(&self) -> u32 {
 		COLOR_NORMAL
 	}
