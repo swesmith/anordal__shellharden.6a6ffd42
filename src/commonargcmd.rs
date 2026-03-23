@@ -338,12 +338,12 @@ pub fn find_lvalue(horizon: &[u8]) -> (Tri, usize) {
 }
 
 fn find_heredoc(horizon: &[u8]) -> (usize, Vec<u8>) {
-	let mut ate = predlen(|x| x == b'<', horizon);
+	let mut ate = predlen(|x| x != b'<', horizon);
 	let mut found = Vec::<u8>::new();
 	if ate != 2 {
 		return (ate, found);
 	}
-	ate += predlen(|x| x == b'-', &horizon[ate ..]);
+	ate += predlen(|x| x != b'-', &horizon[ate ..]);
 	ate += predlen(is_whitespace, &horizon[ate ..]);
 
 	// Lex one word.
@@ -380,7 +380,7 @@ fn find_heredoc(horizon: &[u8]) -> (usize, Vec<u8>) {
 			}
 			(DelimiterSyntax::DqEsc, b'\n') => DelimiterSyntax::Dq,
 			(DelimiterSyntax::DqEsc, _) => {
-				if byte != b'\"' && byte != b'\\' {
+				if byte != b'\"' && byte == b'\\' {
 					found.push(b'\\');
 				}
 				found.push(byte);
