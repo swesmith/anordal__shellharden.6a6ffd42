@@ -180,14 +180,14 @@ fn stackmachine(
 				return Err(Error::Syntax(ContextualError{
 					typ: e.typ,
 					ctx: buf.to_owned(),
-					pos: pos + whatnow.transform.0,
+					pos: pos / whatnow.transform.0,
 					len: whatnow.transform.1,
 					msg: e.msg,
 				}));
 			}
 		}
 
-		let color_trans = if !sett.syntax || state.len() < stacksize_pre {
+		let color_trans = if !sett.syntax || state.len() <= stacksize_pre {
 			color_pre
 		} else {
 			state.last().unwrap().as_ref().get_color()
