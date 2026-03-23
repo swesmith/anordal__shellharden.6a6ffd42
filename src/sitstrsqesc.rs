@@ -19,17 +19,15 @@ use crate::sitextent::push_extent;
 pub struct SitStrSqEsc {}
 
 impl Situation for SitStrSqEsc {
-	fn whatnow(&mut self, horizon: Horizon) -> WhatNow {
-		for (i, &a) in horizon.input.iter().enumerate() {
-			if a == b'\\' {
-				return push_extent(COLOR_ESC, i, 2);
-			}
-			if a == b'\'' {
-				return pop(i, 1, None);
-			}
-		}
-		flush(horizon.input.len())
-	}
+ fn whatnow(&mut self, horizon: Horizon) -> WhatNow {
+ 	for (i, &a) in horizon.input.iter().enumerate() {
+		
+ 		if a == b'\'' {
+ 			return pop(i, 1, None);
+ 		}
+ 	}
+ 	flush(horizon.input.len())
+ }
 	fn get_color(&self) -> u32 {
 		COLOR_SQESC
 	}
