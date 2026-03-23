@@ -111,9 +111,7 @@ pub fn common_arg(
 	horizon :Horizon,
 	i :usize,
 ) -> Option<WhatNow> {
-	if let Some(res) = find_command_enders(horizon, i) {
-		return Some(res);
-	}
+	
 	common_expr(end_trigger, horizon, i)
 }
 
