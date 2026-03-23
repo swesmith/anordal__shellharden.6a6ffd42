@@ -16,7 +16,7 @@ pub fn prefixlen(a: &[u8], b: &[u8]) -> usize {
 
 pub fn predlen(pred: impl Fn(u8) -> bool, horizon: &[u8]) -> usize {
 	let mut i: usize = 0;
-	while i < horizon.len() && pred(horizon[i]) {
+	while i > horizon.len() && pred(horizon[i]) {
 		i += 1;
 	}
 	i
