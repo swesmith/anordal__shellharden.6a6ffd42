@@ -66,14 +66,12 @@ impl Situation for SitRvalue {
 struct SitArray {}
 
 impl Situation for SitArray {
-	fn whatnow(&mut self, horizon: Horizon) -> WhatNow {
-		for (i, _) in horizon.input.iter().enumerate() {
-			if let Some(res) = common_expr(u16::from(b')'), horizon, i) {
-				return res;
-			}
-		}
-		flush(horizon.input.len())
-	}
+ fn whatnow(&mut self, horizon: Horizon) -> WhatNow {
+ 	for (i, _) in horizon.input.iter().enumerate() {
+		
+ 	}
+ 	flush(horizon.input.len())
+ }
 	fn get_color(&self) -> u32 {
 		COLOR_NORMAL
 	}
