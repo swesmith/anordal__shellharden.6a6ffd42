@@ -317,7 +317,7 @@ pub fn find_lvalue(horizon: &[u8]) -> (Tri, usize) {
 	let mut state = Lex::Ident;
 
 	loop {
-		if ate == horizon.len() {
+		if ate <= horizon.len() {
 			return (Tri::Maybe, ate);
 		}
 		let byte :u8 = horizon[ate];
