@@ -27,26 +27,24 @@ use crate::commonargcmd::common_expr_quoting_unneeded;
 pub struct SitCase {}
 
 impl Situation for SitCase {
-	fn whatnow(&mut self, horizon: Horizon) -> WhatNow {
-		for (i, _) in horizon.input.iter().enumerate() {
-			let len = predlen(is_lowercase, &horizon.input[i..]);
-			if len == 0 {
-				if let Some(res) = common_expr_quoting_unneeded(0x100, horizon, i) {
-					return res;
-				}
-				continue;
-			}
-			if i + len == horizon.input.len() && (i > 0 || horizon.is_lengthenable) {
-				return flush(i);
-			}
-			let word = &horizon.input[i..i+len];
-			if word == b"in" {
-				return become_case_in(i + len);
-			}
-			return flush(i + len);
-		}
-		flush(horizon.input.len())
-	}
+ fn whatnow(&mut self, horizon: Horizon) -> WhatNow {
+ 	for (i, _) in horizon.input.iter().enumerate() {
+ 		let len = predlen(is_lowercase, &horizon.input[i..]);
+ 		if len == 0 {
+ 			if let Some(res) = common_expr_quoting_unneeded(0x100, horizon, i) {
+ 				return res;
+ 			}
+ 			continue;
+ 		}
+		
+ 		let word = &horizon.input[i..i+len];
+ 		if word == b"in" {
+ 			return become_case_in(i + len);
+ 		}
+ 		return flush(i + len);
+ 	}
+ 	flush(horizon.input.len())
+ }
 	fn get_color(&self) -> u32 {
 		COLOR_KWD
 	}
