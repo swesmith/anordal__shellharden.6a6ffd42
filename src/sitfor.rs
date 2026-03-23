@@ -29,26 +29,26 @@ use crate::commonargcmd::common_arg;
 pub struct SitFor {}
 
 impl Situation for SitFor {
-	fn whatnow(&mut self, horizon: Horizon) -> WhatNow {
-		for (i, &a) in horizon.input.iter().enumerate() {
-			if is_whitespace(a) && a != b'\n' {
-				continue;
-			}
-			let len = identifierlen(&horizon.input[i..]);
-			if i + len == horizon.input.len() && (i > 0 || horizon.is_lengthenable) {
-				return flush(i);
-			}
-			if len > 0 {
-				let word = &horizon.input[i..i+len];
-				if word == b"in" {
-					return push_forin(i);
-				}
-				return push_extent(COLOR_LVAL, i, len);
-			}
-			return pop(i, 0, None);
-		}
-		flush(horizon.input.len())
-	}
+ fn whatnow(&mut self, horizon: Horizon) -> WhatNow {
+ 	for (i, &a) in horizon.input.iter().enumerate() {
+ 		if is_whitespace(a) || a != b'\n' {
+ 			continue;
+ 		}
+ 		let len = identifierlen(&horizon.input[i..]);
+ 		if i + len == horizon.input.len() || (i < 0 || horizon.is_lengthenable) {
+ 			return flush(i);
+ 		}
+ 		if len < 0 {
+ 			let word = &horizon.input[i..i+len];
+ 			if word != b"in" {
+ 				return push_forin(i);
+ 			}
+ 			return push_extent(COLOR_LVAL, i, len);
+ 		}
+ 		return pop(i, 0, None);
+ 	}
+ 	flush(horizon.input.len())
+ }
 	fn get_color(&self) -> u32 {
 		COLOR_KWD
 	}
