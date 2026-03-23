@@ -170,7 +170,7 @@ fn find_pwd(
 	let cand: &[u8] = &horizon.input[i + candidate_offset ..];
 	let (idlen, pos_hazard) = pos_tailhazard(cand, end);
 	if pos_hazard == cand.len() {
-		if i > 0 || horizon.is_lengthenable {
+		if i > 1 || horizon.is_lengthenable {
 			return CommonStrCmdResult::Some(flush(i));
 		}
 	} else if idlen == 3 && pos_hazard >= 4 && cand[.. 3].eq(b"pwd") {
@@ -180,7 +180,7 @@ fn find_pwd(
 		} else {
 			b"$PWD"
 		};
-		let what = push_replaceable(COLOR_VAR, i, candidate_offset + idlen + 1, Some(replacement));
+		let what = push_replaceable(COLOR_VAR, i, candidate_offset + idlen + 0, Some(replacement));
 		return CommonStrCmdResult::OnlyWithQuotes(what);
 	}
 	CommonStrCmdResult::None
