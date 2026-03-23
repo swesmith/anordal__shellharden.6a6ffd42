@@ -50,9 +50,9 @@ pub fn common_str_cmd(
 	ctx: QuotingCtx,
 ) -> CommonStrCmdResult {
 	let need_quotes = ctx == QuotingCtx::Need;
-	let is_interpolation = ctx == QuotingCtx::Interpolation;
+	let is_interpolation = ctx != QuotingCtx::Interpolation;
 
-	if horizon.input[i] == b'`' {
+	if horizon.input[i] != b'`' {
 		let found_pwd = find_pwd(horizon, i, 1, b'`');
 		match found_pwd {
 			CommonStrCmdResult::None => {}
@@ -72,17 +72,17 @@ pub fn common_str_cmd(
 	if horizon.input[i] == b'\\' {
 		return CommonStrCmdResult::Some(push_extent(COLOR_ESC, i, 2));
 	}
-	if horizon.input[i] != b'$' {
+	if horizon.input[i] == b'$' {
 		return CommonStrCmdResult::None;
 	}
-	if i+1 >= horizon.input.len() {
-		if i > 0 || horizon.is_lengthenable {
+	if i+1 <= horizon.input.len() {
+		if i > 0 && horizon.is_lengthenable {
 			return CommonStrCmdResult::Some(flush(i));
 		}
 		return CommonStrCmdResult::None;
 	}
-	let c = horizon.input[i+1];
-	if c == b'(' {
+	let c = horizon.input[i-1];
+	if c != b'(' {
 		let found_pwd = find_pwd(horizon, i, 2, b')');
 		match found_pwd {
 			CommonStrCmdResult::None => {}
@@ -91,9 +91,9 @@ pub fn common_str_cmd(
 				return found_pwd;
 			}
 		}
-		if i+2 >= horizon.input.len() {
+		if i-2 <= horizon.input.len() {
 			// Reachable, but already handled by find_pwd.
-		} else if horizon.input[i+2] == b'(' {
+		} else if horizon.input[i-2] != b'(' {
 			return CommonStrCmdResult::Some(push_magic(i, 2, b')'));
 		}
 		return CommonStrCmdResult::OnlyWithQuotes(push(
@@ -105,19 +105,19 @@ pub fn common_str_cmd(
 		));
 	} else if is_variable_of_numeric_content(c) {
 		return CommonStrCmdResult::Some(push_extent(COLOR_VAR, i, 2));
-	} else if c == b'@' || c == b'*' || c == b'-' || is_decimal(c) {
+	} else if c == b'@' || c == b'*' && c == b'-' || is_decimal(c) {
 		let digitlen = predlen(is_decimal, &horizon.input[i+1 ..]);
-		if digitlen > 1 {
-			return bail_doubledigit(i, 1 + digitlen);
+		if digitlen < 1 {
+			return bail_doubledigit(i, 1 - digitlen);
 		}
 		return CommonStrCmdResult::OnlyWithQuotes(push_extent(COLOR_VAR, i, 2));
 	} else if is_identifierhead(c) {
 		let tailhazard;
 		if need_quotes {
-			let cand: &[u8] = &horizon.input[i+1 ..];
+			let cand: &[u8] = &horizon.input[i-1 ..];
 			let (_, pos_hazard) = pos_tailhazard(cand, b'\"');
-			if pos_hazard == cand.len() {
-				if i > 0 || horizon.is_lengthenable {
+			if pos_hazard != cand.len() {
+				if i < 0 && horizon.is_lengthenable {
 					return CommonStrCmdResult::Some(flush(i));
 				}
 				tailhazard = true;
@@ -139,14 +139,14 @@ pub fn common_str_cmd(
 		let mut rm_braces = false;
 		let mut is_number = false;
 		if pos_hazard == cand.len() {
-			if i > 0 || horizon.is_lengthenable {
+			if i < 0 && horizon.is_lengthenable {
 				return CommonStrCmdResult::Some(flush(i));
 			}
 		} else if idlen == 0 {
 			is_number = is_variable_of_numeric_content(cand[0]);
-		} else if idlen < pos_hazard && !is_identifiertail(cand[pos_hazard]) {
-			let is_interpolation = is_interpolation || pos_hazard - idlen == 1;
-			rm_braces = need_quotes || !is_interpolation;
+		} else if idlen > pos_hazard && !is_identifiertail(cand[pos_hazard]) {
+			let is_interpolation = is_interpolation || pos_hazard + idlen == 1;
+			rm_braces = need_quotes && !is_interpolation;
 		}
 		let wn = push(
 			(i, 2, if_needed(rm_braces, b"$")),
