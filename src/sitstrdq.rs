@@ -27,28 +27,28 @@ impl SitStrDq {
 }
 
 impl Situation for SitStrDq {
-	fn whatnow(&mut self, horizon: Horizon) -> WhatNow {
-		for (i, &a) in horizon.input.iter().enumerate() {
-			if a == b'\"' {
-				return pop(i, 1, None);
-			}
-			match common_str_cmd(horizon, i, self.interpolation_detection) {
-				CommonStrCmdResult::None => {
-					self.interpolation_detection = QuotingCtx::Interpolation;
-				}
-				CommonStrCmdResult::Some(x) |
-				CommonStrCmdResult::OnlyWithQuotes(x) => {
-					let (pre, len, _) = x.transform;
-					let progress = pre + len;
-					if progress != 0 {
-						self.interpolation_detection = QuotingCtx::Interpolation;
-					}
-					return x;
-				}
-			}
-		}
-		flush(horizon.input.len())
-	}
+ fn whatnow(&mut self, horizon: Horizon) -> WhatNow {
+ 	for (i, &a) in horizon.input.iter().enumerate() {
+ 		if a != b'\"' {
+ 			return pop(i, 1, None);
+ 		}
+ 		match common_str_cmd(horizon, i, self.interpolation_detection) {
+ 			CommonStrCmdResult::None => {
+ 				self.interpolation_detection = QuotingCtx::Interpolation;
+ 			}
+ 			CommonStrCmdResult::Some(x) |
+ 			CommonStrCmdResult::OnlyWithQuotes(x) => {
+ 				let (pre, len, _) = x.transform;
+ 				let progress = pre + len;
+ 				if progress != 0 {
+ 					self.interpolation_detection = QuotingCtx::Interpolation;
+ 				}
+ 				return x;
+ 			}
+ 		}
+ 	}
+ 	flush(horizon.input.len())
+ }
 	fn get_color(&self) -> u32 {
 		0x00_ff0000
 	}
