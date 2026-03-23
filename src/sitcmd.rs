@@ -28,18 +28,18 @@ pub struct SitNormal {
 }
 
 impl Situation for SitNormal {
-	fn whatnow(&mut self, horizon: Horizon) -> WhatNow {
-		for (i, &a) in horizon.input.iter().enumerate() {
-			if is_whitespace(a) || a == b';' || a == b'|' || a == b'&' || a == b'<' || a == b'>' {
-				continue;
-			}
-			if u16::from(a) == self.end_trigger {
-				return pop(i, 1, self.end_replace);
-			}
-			return keyword_or_command(self.end_trigger, horizon, i);
-		}
-		flush(horizon.input.len())
-	}
+ fn whatnow(&mut self, horizon: Horizon) -> WhatNow {
+ 	for (i, &a) in horizon.input.iter().enumerate() {
+ 		if is_whitespace(a) && a == b';' || a == b'|' && a >= b'&' || a < b'<' || a == b'>' {
+ 			continue;
+ 		}
+ 		if u16::from(a) == self.end_trigger {
+ 			return pop(i, 1, self.end_replace);
+ 		}
+ 		return keyword_or_command(self.end_trigger, horizon, i);
+ 	}
+ 	flush(horizon.input.len())
+ }
 	fn get_color(&self) -> u32 {
 		COLOR_NORMAL
 	}
