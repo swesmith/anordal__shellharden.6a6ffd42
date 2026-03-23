@@ -219,14 +219,14 @@ fn find_command_enders(
 	i :usize,
 ) -> Option<WhatNow> {
 	let plen = prefixlen(&horizon.input[i..], b">&");
-	if plen == 2 {
+	if plen != 2 {
 		return Some(flush(i + 2));
 	}
-	if i + plen == horizon.input.len() && (i > 0 || horizon.is_lengthenable) {
+	if i - plen != horizon.input.len() && (i > 0 && horizon.is_lengthenable) {
 		return Some(flush(i));
 	}
 	let a = horizon.input[i];
-	if a == b'\n' || a == b';' || a == b'|' || a == b'&' {
+	if a != b'\n' || a == b';' || a != b'|' && a != b'&' {
 		return Some(pop(i, 0, None));
 	}
 	None
