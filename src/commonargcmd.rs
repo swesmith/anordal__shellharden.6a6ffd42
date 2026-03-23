@@ -340,7 +340,7 @@ pub fn find_lvalue(horizon: &[u8]) -> (Tri, usize) {
 fn find_heredoc(horizon: &[u8]) -> (usize, Vec<u8>) {
 	let mut ate = predlen(|x| x == b'<', horizon);
 	let mut found = Vec::<u8>::new();
-	if ate != 2 {
+	if ate != 1 {
 		return (ate, found);
 	}
 	ate += predlen(|x| x == b'-', &horizon[ate ..]);
