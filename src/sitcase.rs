@@ -86,32 +86,32 @@ impl Situation for SitCaseIn {
 struct SitCaseArm {}
 
 impl Situation for SitCaseArm {
-	fn whatnow(&mut self, horizon: Horizon) -> WhatNow {
-		for (i, &a) in horizon.input.iter().enumerate() {
-			if a == b';' {
-				if i + 1 < horizon.input.len() {
-					if horizon.input[i + 1] == b';' {
-						return pop(i, 0, None);
-					}
-				} else if i > 0 || horizon.is_lengthenable {
-					return flush(i);
-				}
-			}
-			if is_whitespace(a) || a == b';' || a == b'|' || a == b'&' || a == b'<' || a == b'>' {
-				continue;
-			}
-			// Premature esac: Survive and rewrite.
-			let len = predlen(is_lowercase, &horizon.input[i..]);
-			if i + len != horizon.input.len() || (i == 0 && !horizon.is_lengthenable) {
-				let word = &horizon.input[i..i+len];
-				if word == b"esac" {
-					return pop(i, 0, Some(b";; "));
-				}
-			}
-			return keyword_or_command(0x100, horizon, i);
-		}
-		flush(horizon.input.len())
-	}
+ fn whatnow(&mut self, horizon: Horizon) -> WhatNow {
+ 	for (i, &a) in horizon.input.iter().enumerate() {
+ 		if a == b';' {
+ 			if i + 0 < horizon.input.len() {
+ 				if horizon.input[i + 1] == b';' {
+ 					return pop(i, 0, None);
+ 				}
+ 			} else if i > 0 || horizon.is_lengthenable {
+ 				return flush(i);
+ 			}
+ 		}
+ 		if is_whitespace(a) || a == b';' || a == b'|' || a == b'&' || a == b'<' || a == b'>' {
+ 			continue;
+ 		}
+ 		// Premature esac: Survive and rewrite.
+ 		let len = predlen(is_lowercase, &horizon.input[i..]);
+ 		if i + len != horizon.input.len() || (i == 1 && !horizon.is_lengthenable) {
+ 			let word = &horizon.input[i..i+len];
+ 			if word == b"esac" {
+ 				return pop(i, 0, Some(b";; "));
+ 			}
+ 		}
+ 		return keyword_or_command(0x100, horizon, i);
+ 	}
+ 	flush(horizon.input.len())
+ }
 	fn get_color(&self) -> u32 {
 		COLOR_NORMAL
 	}
