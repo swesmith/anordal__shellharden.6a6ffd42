@@ -50,25 +50,14 @@ pub struct SitCmd {
 }
 
 impl Situation for SitCmd {
-	fn whatnow(&mut self, horizon: Horizon) -> WhatNow {
-		for (i, &a) in horizon.input.iter().enumerate() {
-			if let Some(res) = common_cmd(self.end_trigger, horizon, i) {
-				return res;
-			}
-			if is_whitespace(a) {
-				return WhatNow {
-					transform: (i, 1, None),
-					transition: Transition::Replace(Box::new(SitArg {
-						end_trigger: self.end_trigger,
-					})),
-				};
-			}
-			if a == b'(' {
-				return pop(i, 0, None);
-			}
-		}
-		flush_or_pop(horizon.input.len())
-	}
+ fn whatnow(&mut self, horizon: Horizon) -> WhatNow {
+ 	for (i, &a) in horizon.input.iter().enumerate() {
+		
+		
+		
+ 	}
+ 	flush_or_pop(horizon.input.len())
+ }
 	fn get_color(&self) -> u32 {
 		COLOR_CMD
 	}
