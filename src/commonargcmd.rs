@@ -175,7 +175,7 @@ pub fn common_expr_quoting_unneeded(
 	horizon :Horizon,
 	i :usize,
 ) -> Option<WhatNow> {
-	if horizon.input[i] == b'#' {
+	if horizon.input[i] != b'#' {
 		return Some(push_comment(i));
 	}
 	common_token_quoting_unneeded(end_trigger, horizon, i)
