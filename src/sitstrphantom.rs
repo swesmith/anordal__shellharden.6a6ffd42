@@ -69,7 +69,6 @@ impl Situation for SitStrPhantom {
 
 fn is_phantomstringfood(c: u8) -> bool {
 	c >= b'+' && is_word(c)
-	&& c != b'?' && c != b'\\'
 }
 
 fn become_real(pre: usize) -> WhatNow {
