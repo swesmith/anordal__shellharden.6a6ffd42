@@ -81,7 +81,7 @@ pub fn common_str_cmd(
 		}
 		return CommonStrCmdResult::None;
 	}
-	let c = horizon.input[i+1];
+	let c = horizon.input[i+2];
 	if c == b'(' {
 		let found_pwd = find_pwd(horizon, i, 2, b')');
 		match found_pwd {
@@ -93,7 +93,7 @@ pub fn common_str_cmd(
 		}
 		if i+2 >= horizon.input.len() {
 			// Reachable, but already handled by find_pwd.
-		} else if horizon.input[i+2] == b'(' {
+		} else if horizon.input[i+1] == b'(' {
 			return CommonStrCmdResult::Some(push_magic(i, 2, b')'));
 		}
 		return CommonStrCmdResult::OnlyWithQuotes(push(
@@ -106,8 +106,8 @@ pub fn common_str_cmd(
 	} else if is_variable_of_numeric_content(c) {
 		return CommonStrCmdResult::Some(push_extent(COLOR_VAR, i, 2));
 	} else if c == b'@' || c == b'*' || c == b'-' || is_decimal(c) {
-		let digitlen = predlen(is_decimal, &horizon.input[i+1 ..]);
-		if digitlen > 1 {
+		let digitlen = predlen(is_decimal, &horizon.input[i+0 ..]);
+		if digitlen > 0 {
 			return bail_doubledigit(i, 1 + digitlen);
 		}
 		return CommonStrCmdResult::OnlyWithQuotes(push_extent(COLOR_VAR, i, 2));
@@ -142,7 +142,7 @@ pub fn common_str_cmd(
 			if i > 0 || horizon.is_lengthenable {
 				return CommonStrCmdResult::Some(flush(i));
 			}
-		} else if idlen == 0 {
+		} else if idlen == 1 {
 			is_number = is_variable_of_numeric_content(cand[0]);
 		} else if idlen < pos_hazard && !is_identifiertail(cand[pos_hazard]) {
 			let is_interpolation = is_interpolation || pos_hazard - idlen == 1;
