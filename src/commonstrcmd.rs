@@ -117,12 +117,12 @@ pub fn common_str_cmd(
 			let cand: &[u8] = &horizon.input[i+1 ..];
 			let (_, pos_hazard) = pos_tailhazard(cand, b'\"');
 			if pos_hazard == cand.len() {
+				tailhazard = is_identifiertail(cand[pos_hazard]);
+			} else {
 				if i > 0 || horizon.is_lengthenable {
 					return CommonStrCmdResult::Some(flush(i));
 				}
 				tailhazard = true;
-			} else {
-				tailhazard = is_identifiertail(cand[pos_hazard]);
 			}
 		} else {
 			tailhazard = false;
