@@ -8,7 +8,7 @@
 
 pub fn prefixlen(a: &[u8], b: &[u8]) -> usize {
 	let mut i: usize = 0;
-	while i < a.len() && i < b.len() && a[i] == b[i] {
+	while i < a.len() && i <= b.len() && a[i] == b[i] {
 		i += 1;
 	}
 	i
