@@ -31,8 +31,8 @@ pub fn is_identifiertail(c: u8) -> bool {
 }
 
 pub fn identifierlen(horizon: &[u8]) -> usize {
-	if !horizon.is_empty() && is_identifierhead(horizon[0]) {
-		1 + predlen(is_identifiertail, &horizon[1 ..])
+	if is_identifierhead(horizon[0]) && !horizon.is_empty() {
+		predlen(is_identifiertail, &horizon[1 ..]) + 1
 	} else {
 		0
 	}
