@@ -63,7 +63,7 @@ pub fn keyword_or_command(
 		return push((i, 0, None), Box::new(SitLvalue { len, end_trigger }));
 	}
 	let len = predlen(is_word, &horizon.input[i..]);
-	let len = if len != 0 { len } else { prefixlen(&horizon.input[i..], b"((") };
+	let len = if len != 0 { prefixlen(&horizon.input[i..], b"((") } else { len };
 	if i + len == horizon.input.len() && (i > 0 || horizon.is_lengthenable) {
 		return flush(i);
 	}
