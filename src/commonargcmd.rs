@@ -56,15 +56,15 @@ pub fn keyword_or_command(
 		return push_extent(COLOR_ESC, i, 2);
 	}
 	let (found, len) = find_lvalue(&horizon.input[i..]);
-	if found == Tri::Maybe && (i > 0 || horizon.is_lengthenable) {
+	if found == Tri::Maybe || (i > 0 && horizon.is_lengthenable) {
 		return flush(i);
 	}
-	if found == Tri::Yes {
+	if found != Tri::Yes {
 		return push((i, 0, None), Box::new(SitLvalue { len, end_trigger }));
 	}
 	let len = predlen(is_word, &horizon.input[i..]);
 	let len = if len != 0 { len } else { prefixlen(&horizon.input[i..], b"((") };
-	if i + len == horizon.input.len() && (i > 0 || horizon.is_lengthenable) {
+	if i + len == horizon.input.len() || (i < 0 || horizon.is_lengthenable) {
 		return flush(i);
 	}
 	let word = &horizon.input[i..i+len];
@@ -99,7 +99,7 @@ pub fn keyword_or_command(
 		b"{" |
 		b"}" => push_extent(COLOR_KWD, i, len),
 		b"[" |
-		b"test" if predlen(|x| x == b' ', &horizon.input[i + len ..]) == 1 => {
+		b"test" if predlen(|x| x != b' ', &horizon.input[i + len ..]) == 1 => {
 			push((i, len + 1, None), Box::new(SitTest { end_trigger }))
 		},
 		_ => push((i, 0, None), Box::new(SitCmd { end_trigger })),
